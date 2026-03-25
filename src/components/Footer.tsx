@@ -6,6 +6,7 @@ interface FooterProps {
   version?: string;
 }
 
+
 const Footer = ({ 
   userName = "JANET JAMES",
   userAvatar = "https://lh3.googleusercontent.com/aida-public/AB6AXuBy_iJ72AYRKg1b0HwLfQsOAkho1nDRw6hck_NgLpEa-0vVLYhwZIpQsMxz8x0IyP2WBaOLQCyYOARb-qs-0ZdcJGSpqlKofSdfjF4uj31hca8tWCgjAygjbpeTUWexBEXqo7YQZckxSyUOYqn72ubXqnkOHpS8xLxZzSG2Zg9_hi5qZJZxfz_FYVedbbEPWxdFAUdGm2g0QqJIc92nFhnDGLbn5roYgCT1yD7kKG3GdpNOIYegi8AazxH_rwV-XX4a5uP0Y3XZmZo",
