@@ -16,9 +16,27 @@ interface MeetingGroupProps {
   onAcceptMeeting?: (meeting: Meeting) => void;
   onJoinMeeting?: (meeting: Meeting) => void;
   onEndMeeting?: (meeting: Meeting) => void;
+  onRecordingStateChange?: (meetingId: string, recording: Meeting['recording']) => void;
+  onMeetingStateChange?: (meetingId: string, status: Meeting['status']) => void;
+  activeMeetingId?: string;
 }
 
-const MeetingGroup = ({ groupName, meetings, isExpanded, onToggle, onAddMeeting, onDeleteMeeting, onEditMeeting, onViewMeeting, onAcceptMeeting, onJoinMeeting, onEndMeeting }: MeetingGroupProps) => {
+const MeetingGroup = ({ 
+  groupName, 
+  meetings, 
+  isExpanded, 
+  onToggle, 
+  onAddMeeting, 
+  onDeleteMeeting, 
+  onEditMeeting, 
+  onViewMeeting, 
+  onAcceptMeeting, 
+  onJoinMeeting, 
+  onEndMeeting,
+  onRecordingStateChange,
+  onMeetingStateChange,
+  activeMeetingId
+}: MeetingGroupProps) => {
   return (
     <tbody className="before:content-[''] before:block before:h-4">
       <tr 
@@ -65,6 +83,9 @@ const MeetingGroup = ({ groupName, meetings, isExpanded, onToggle, onAddMeeting,
                 onAcceptMeeting={onAcceptMeeting}
                 onJoinMeeting={onJoinMeeting}
                 onEndMeeting={onEndMeeting}
+                onRecordingStateChange={onRecordingStateChange}
+                onMeetingStateChange={onMeetingStateChange}
+                activeMeetingId={activeMeetingId}
               />
             ))}
           </>

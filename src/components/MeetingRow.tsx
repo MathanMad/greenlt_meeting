@@ -1,7 +1,8 @@
 import { motion } from 'motion/react';
-import { Clock, X, BellRing, Edit2, Eye, Trash2 } from 'lucide-react';
+import { Clock, X, BellRing, Edit2, Eye, Trash2, Play } from 'lucide-react';
 import { Meeting } from '../types';
 import StatusBadge from './StatusBadge';
+import MeetingRecorder from './MeetingRecorder';
 
 interface MeetingRowProps {
   key?: string;
@@ -13,33 +14,83 @@ interface MeetingRowProps {
   onAcceptMeeting?: (meeting: Meeting) => void;
   onJoinMeeting?: (meeting: Meeting) => void;
   onEndMeeting?: (meeting: Meeting) => void;
+  onRecordingStateChange?: (meetingId: string, recording: Meeting['recording']) => void;
+  onMeetingStateChange?: (meetingId: string, status: Meeting['status']) => void;
+  activeMeetingId?: string;
 }
 
-const MeetingRow = ({ meeting, groupType, onDeleteMeeting, onEditMeeting, onViewMeeting, onAcceptMeeting, onJoinMeeting, onEndMeeting }: MeetingRowProps) => {
+const MeetingRow = ({ 
+  meeting, 
+  groupType, 
+  onDeleteMeeting, 
+  onEditMeeting, 
+  onViewMeeting, 
+  onAcceptMeeting, 
+  onJoinMeeting, 
+  onEndMeeting,
+  onRecordingStateChange,
+  onMeetingStateChange,
+  activeMeetingId
+}: MeetingRowProps) => {
   const getBorderColor = () => {
     if (groupType === 'Today') return 'border-secondary';
     return 'border-red-500';
   };
 
   return (
-    <motion.tr 
-      key={meeting.id}
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      className="border-t border-outline-variant/10 hover:bg-surface-container-low transition-colors group relative"
-    >
+    <>
+      <motion.tr 
+        key={meeting.id}
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -10 }}
+        className="border-t border-outline-variant/10 hover:bg-surface-container-low transition-colors group relative"
+      >
       <td className={`py-4 text-xs font-medium pl-4 border-l-2 ${getBorderColor()}`}>
         <div className="flex items-center gap-3">
           <span className="text-on-surface">{meeting.name}</span>
-          {meeting.status === 'Running' && groupType !== 'This Week' && (
+          
+          {/* Join button for meetings that can be joined */}
+          {groupType !== 'This Week' && meeting.status !== 'Completed' && (
             <>
-              <button 
-                onClick={() => onJoinMeeting?.(meeting)}
-                className="bg-primary text-white px-2 py-0.5 rounded-sm text-[10px] font-bold hover:bg-primary-container transition-colors"
-              >
-                Join
-              </button>
+              {activeMeetingId === meeting.id ? (
+                // This meeting is active - show re-join button if paused, or hide if recording
+                meeting.recording?.isPaused ? (
+                  <button 
+                    onClick={() => onJoinMeeting?.(meeting)}
+                    className="bg-orange-500 text-white px-2 py-0.5 rounded-sm text-[10px] font-bold hover:bg-orange-600 transition-colors"
+                  >
+                    Re-Join
+                  </button>
+                ) : meeting.recording?.isRecording ? (
+                  // Don't show any button when actively recording
+                  null
+                ) : (
+                  // Show join button if meeting is active but not recording yet
+                  <button 
+                    onClick={() => onJoinMeeting?.(meeting)}
+                    className="bg-primary text-white px-2 py-0.5 rounded-sm text-[10px] font-bold hover:bg-primary-container transition-colors"
+                  >
+                    Join
+                  </button>
+                )
+              ) : (
+                // Show join button if no meeting is active
+                !activeMeetingId && (
+                  <button 
+                    onClick={() => onJoinMeeting?.(meeting)}
+                    className="bg-primary text-white px-2 py-0.5 rounded-sm text-[10px] font-bold hover:bg-primary-container transition-colors"
+                  >
+                    Join
+                  </button>
+                )
+              )}
+            </>
+          )}
+          
+          {/* Legacy buttons for existing functionality */}
+          {meeting.status === 'Running' && groupType !== 'This Week' && !activeMeetingId && (
+            <>
               <button 
                 onClick={() => onEndMeeting?.(meeting)}
                 className="bg-status-completed-bg text-status-completed-text px-2 py-0.5 rounded-sm text-[10px] font-bold hover:bg-status-completed-bg/80 transition-colors ml-2"
@@ -48,7 +99,7 @@ const MeetingRow = ({ meeting, groupType, onDeleteMeeting, onEditMeeting, onView
               </button>
             </>
           )}
-          {meeting.status === 'Coming-Up' && groupType !== 'This Week' && (
+          {meeting.status === 'Coming-Up' && groupType !== 'This Week' && !activeMeetingId && (
             <button 
               onClick={() => onAcceptMeeting?.(meeting)}
               className="bg-primary text-white px-2 py-0.5 rounded-sm text-[10px] font-bold hover:bg-primary-container transition-colors"
@@ -56,7 +107,7 @@ const MeetingRow = ({ meeting, groupType, onDeleteMeeting, onEditMeeting, onView
               Accept
             </button>
           )}
-          {(meeting.status === 'Running' || meeting.status === 'Coming-Up') && groupType !== 'This Week' && (
+          {(meeting.status === 'Running' || meeting.status === 'Coming-Up') && groupType !== 'This Week' && !activeMeetingId && (
             <X size={12} className="text-red-500 cursor-pointer hover:scale-110 transition-transform" />
           )}
           
@@ -113,6 +164,26 @@ const MeetingRow = ({ meeting, groupType, onDeleteMeeting, onEditMeeting, onView
         />
       </td>
     </motion.tr>
+    
+    {/* Meeting Recorder Row - shown when meeting is active */}
+    {activeMeetingId === meeting.id && (
+      <motion.tr
+        initial={{ opacity: 0, height: 0 }}
+        animate={{ opacity: 1, height: 'auto' }}
+        exit={{ opacity: 0, height: 0 }}
+      >
+        <td colSpan={8} className="p-0">
+          <div className="px-4 pb-4">
+            <MeetingRecorder
+              meeting={meeting}
+              onRecordingStateChange={onRecordingStateChange || (() => {})}
+              onMeetingStateChange={onMeetingStateChange || (() => {})}
+            />
+          </div>
+        </td>
+      </motion.tr>
+    )}
+    </>
   );
 };
 

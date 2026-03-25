@@ -12,9 +12,26 @@ interface MeetingTableProps {
   onAcceptMeeting?: (meeting: Meeting) => void;
   onJoinMeeting?: (meeting: Meeting) => void;
   onEndMeeting?: (meeting: Meeting) => void;
+  onRecordingStateChange?: (meetingId: string, recording: Meeting['recording']) => void;
+  onMeetingStateChange?: (meetingId: string, status: Meeting['status']) => void;
+  activeMeetingId?: string;
 }
 
-const MeetingTable = ({ meetings, expandedGroups, onToggleGroup, onAddMeeting, onDeleteMeeting, onEditMeeting, onViewMeeting, onAcceptMeeting, onJoinMeeting, onEndMeeting }: MeetingTableProps) => {
+const MeetingTable = ({ 
+  meetings, 
+  expandedGroups, 
+  onToggleGroup, 
+  onAddMeeting, 
+  onDeleteMeeting, 
+  onEditMeeting, 
+  onViewMeeting, 
+  onAcceptMeeting, 
+  onJoinMeeting, 
+  onEndMeeting,
+  onRecordingStateChange,
+  onMeetingStateChange,
+  activeMeetingId
+}: MeetingTableProps) => {
   const groups = ['Past Dates', 'Today', 'This Week'] as const;
 
   return (
@@ -38,6 +55,9 @@ const MeetingTable = ({ meetings, expandedGroups, onToggleGroup, onAddMeeting, o
               onAcceptMeeting={onAcceptMeeting}
               onJoinMeeting={onJoinMeeting}
               onEndMeeting={onEndMeeting}
+              onRecordingStateChange={onRecordingStateChange}
+              onMeetingStateChange={onMeetingStateChange}
+              activeMeetingId={activeMeetingId}
             />
           );
         })}

@@ -18,6 +18,7 @@ export default function App() {
   const [isEditFormOpen, setIsEditFormOpen] = useState(false);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState<Meeting | null>(null);
+  const [activeMeetingId, setActiveMeetingId] = useState<string | null>(null);
 
   // Apply date filtering and automatic grouping
   const filteredAndGroupedMeetings = useMemo(() => {
@@ -62,6 +63,23 @@ export default function App() {
     setIsViewDialogOpen(true);
   };
 
+  const handleRecordingStateChange = (meetingId: string, recording: Meeting['recording']) => {
+    setMeetings(prev => prev.map(m => 
+      m.id === meetingId ? { ...m, recording } : m
+    ));
+  };
+
+  const handleMeetingStateChange = (meetingId: string, status: Meeting['status']) => {
+    setMeetings(prev => prev.map(m => 
+      m.id === meetingId ? { ...m, status } : m
+    ));
+    
+    // If meeting is completed, clear the active meeting
+    if (status === 'Completed') {
+      setActiveMeetingId(null);
+    }
+  };
+
   const handleAcceptMeeting = (meeting: Meeting) => {
     // Update meeting status to Running when accepted
     setMeetings(prev => prev.map(m => 
@@ -71,10 +89,31 @@ export default function App() {
   };
 
   const handleJoinMeeting = (meeting: Meeting) => {
-    // Handle joining a running meeting (could open meeting URL, show notification, etc.)
-    console.log('Joined meeting:', meeting.name);
-    // For now, just show a success message
-    alert(`Successfully joined meeting: ${meeting.name}`);
+    // If this is the active meeting and it's paused, resume it
+    if (activeMeetingId === meeting.id && meeting.recording?.isPaused) {
+      // Update recording state to resume
+      handleRecordingStateChange(meeting.id, {
+        ...meeting.recording,
+        isPaused: false
+      });
+      return;
+    }
+
+    // If there's already an active meeting, don't allow joining another
+    if (activeMeetingId && activeMeetingId !== meeting.id) {
+      alert('Another meeting is already active. Please stop the current meeting first.');
+      return;
+    }
+
+    // Set this meeting as active and initialize recording state
+    setActiveMeetingId(meeting.id);
+    handleMeetingStateChange(meeting.id, 'Running');
+    handleRecordingStateChange(meeting.id, {
+      isRecording: true,
+      isPaused: false,
+      elapsedSeconds: 0,
+      startTime: Date.now()
+    });
   };
 
   const handleEndMeeting = (meeting: Meeting) => {
@@ -86,9 +125,15 @@ export default function App() {
       m.id === meeting.id ? { 
         ...m, 
         status: 'Completed',
-        time: `${meeting.time.split(' to ')[0]} to ${endTime}`
+        time: `${meeting.time.split(' to ')[0]} to ${endTime}`,
+        recording: undefined
       } : m
     ));
+    
+    // Clear active meeting if this was the active one
+    if (activeMeetingId === meeting.id) {
+      setActiveMeetingId(null);
+    }
     
     alert(`Meeting "${meeting.name}" has been ended and marked as completed.`);
   };
@@ -118,6 +163,9 @@ export default function App() {
         onAcceptMeeting={handleAcceptMeeting}
         onJoinMeeting={handleJoinMeeting}
         onEndMeeting={handleEndMeeting}
+        onRecordingStateChange={handleRecordingStateChange}
+        onMeetingStateChange={handleMeetingStateChange}
+        activeMeetingId={activeMeetingId}
       />
 
       <Footer />

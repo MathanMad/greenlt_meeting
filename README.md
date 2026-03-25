@@ -9,7 +9,16 @@ A comprehensive React.js meeting management application with dynamic filtering, 
 - **Edit Meetings**: Modify existing meeting details
 - **Delete Meetings**: Remove meetings with confirmation
 - **View Meetings**: View detailed meeting information
-- **Meeting Lifecycle**: Accept → Join → End → Complete workflow
+- **Meeting Lifecycle**: Accept → Join → Record → Pause → Resume → Stop → Complete workflow
+
+### 🎥 Screen Recording & Timer
+- **Join Meeting**: Start screen recording with audio for any meeting
+- **Real-time Timer**: HH:MM:SS format timer that tracks meeting duration
+- **Screen Capture**: Records screen, window, or browser tab with system audio
+- **Pause/Resume**: Pause both timer and recording, then resume seamlessly
+- **Auto-save**: Recording automatically downloads as WebM video file when stopped
+- **Single Active Meeting**: Only one meeting can record at a time for resource management
+- **Visual Indicators**: Recording status with pulsing red dot and clear state labels
 
 ### 📊 Smart Grouping & Filtering
 - **Dynamic Date Range**: Automatically shows meetings from 7 days ago to 7 days ahead
@@ -47,6 +56,7 @@ greenhouse-meetings/
 │   │   ├── MeetingTable.tsx
 │   │   ├── MeetingGroup.tsx
 │   │   ├── MeetingRow.tsx
+│   │   ├── MeetingRecorder.tsx  # Screen recording and timer controls
 │   │   ├── FilterBar.tsx
 │   │   ├── Header.tsx
 │   │   ├── Footer.tsx
@@ -55,7 +65,7 @@ greenhouse-meetings/
 │   │   └── mockData.ts
 │   ├── utils/             # Utility functions
 │   │   └── dateUtils.ts
-│   ├── types.ts           # TypeScript interfaces
+│   ├── types.ts           # TypeScript interfaces (includes recording types)
 │   ├── App.tsx           # Main application component
 │   └── main.tsx          # Application entry point
 ├── public/               # Static assets
@@ -110,9 +120,19 @@ npm run clean        # Clean build directory
 - **✏️ Edit**: Click edit icon → Modify details → Update in real-time
 - **👁️ View**: Click eye icon → Show all meeting details
 - **✅ Accept**: Click accept button → Change status to "Running"
-- **🔗 Join**: Click join button → Join running meeting
-- **🏁 End**: Click end button → Mark as "Completed" with end time
+- **🎥 Join**: Click join button → Start screen recording with timer
+- **⏸️ Pause**: Click pause button → Pause timer and recording
+- **▶️ Re-Join**: Click re-join button → Resume paused recording
+- **🛑 Stop**: Click stop button → End recording, save video, enable other meetings
 - **🗑️ Delete**: Click trash icon → Remove meeting permanently
+
+### Recording Workflow
+1. **Join Meeting**: Select screen/window/tab → Recording starts with timer
+2. **Recording Active**: Timer counts up, red dot indicator shows "Screen Recording"
+3. **Pause**: Both timer and recording pause, "Re-Join" button appears
+4. **Resume**: Click "Re-Join" → Timer and recording continue from pause point
+5. **Stop**: Recording saves as `{meeting-name}-screen-recording.webm`, meeting marked "Completed"
+6. **State Management**: Only one meeting can record at a time
 
 ### Smart Features
 - **📅 Dynamic Date Range**: Shows meetings from [today-7] to [today+7]
@@ -209,8 +229,17 @@ VITE_API_BASE_URL=https://your-api.com
   - Improved UI/UX with animations
   - Enhanced meeting details view
 
+- **v1.2.0** - Screen recording and timer functionality
+  - Screen recording with audio capture
+  - Real-time meeting timer (HH:MM:SS format)
+  - Pause/Resume recording capabilities
+  - Single active meeting constraint
+  - Automatic video file download
+  - Enhanced meeting state management
+  - Visual recording indicators
+
 ### Future Enhancements (Planned)
-- **v1.2.0** - Collaboration features
+- **v1.3.0** - Advanced collaboration features
   - Meeting participant management
   - Calendar integration
   - Meeting reminders and notifications
@@ -218,6 +247,8 @@ VITE_API_BASE_URL=https://your-api.com
   - Advanced filtering and search
   - Export functionality (PDF, CSV)
   - Dark mode support
+  - Recording cloud storage integration
+  - Meeting transcription services
 
 ## 🤝 Contributing
 
